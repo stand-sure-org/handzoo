@@ -14,10 +14,7 @@ jobs:
   # innago-property-management, so updates are ours to make. Pinned to @main
   # deliberately: we control that branch.
   merge-checks:
-    # Temporarily on Oui-DELIVER's feat/pypi-release, which fixes the license check for
-    # packages whose License field is the full text (pip-api). Back to @main once
-    # Oui-DELIVER PR 11 merges, together with build-publish.yml's ref.
-    uses: stand-sure-org/Oui-DELIVER/.github/workflows/merge-checks-python-uv.yml@feat/pypi-release
+    uses: stand-sure-org/Oui-DELIVER/.github/workflows/merge-checks-python-uv.yml@main
     permissions:
       contents: read
       security-events: write
