@@ -1,0 +1,61 @@
+# Builds handzoo's sdist and wheel on every PR and main push, and publishes them to PyPI
+# when a release tag (major.minor.patch, e.g. 0.1.0) is pushed.
+#
+# The build is shared (Oui-DELIVER's build-python-dist-uv.yml). The publish job has to
+# stay in this file: PyPI Trusted Publishing matches the OIDC token against this repo's
+# own workflow filename and environment, and refuses a reusable workflow as publisher.
+#
+# PyPI trusted publisher (set once on pypi.org, under the stand-sure organization):
+#   owner: stand-sure-org   repository: handzoo   workflow: build-publish.yml   environment: pypi
+# No API token is stored anywhere; the upload also gets PEP 740 attestations.
+name: build-publish
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-publish-${{ github.ref }}
+  # Never cancel a release mid-upload; superseded branch builds can go.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: stand-sure-org/Oui-DELIVER/.github/workflows/build-python-dist-uv.yml@feat/pypi-release
+    permissions:
+      contents: read
+    with:
+      python_version: "3.12"
+      # The suite needs a full TeX distribution (pdflatex, its fonts, pdfcrop) and poppler.
+      # On a bare Ubuntu runner 8 tests fail, and a partial TeX install makes it worse,
+      # so the suite runs on a machine with MacTeX before a tag is cut.
+      run_tests: false
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/handzoo/${{ needs.build.outputs.version }}/
+    permissions:
+      # The only permission the upload needs: an OIDC token PyPI exchanges for a
+      # short-lived upload token.
+      id-token: write
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

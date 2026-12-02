@@ -2,6 +2,9 @@
 name = "handzoo"
 version = "0.1.0"
 description = "Handwritten math notes to compilable LaTeX, gated so broken output is refused."
+# PyPI renders this as the project page; without it the page is blank and
+# `twine check --strict` (run by the release build) fails.
+readme = "README.md"
 requires-python = ">=3.11"
 # Declared so the licence scan can classify us; without it pip-licenses reports
 # handzoo itself as UNKNOWN and merge-checks fails on its own package.
@@ -25,6 +28,12 @@ handzoo-ui = "handzoo.adapters.cli_ui:main"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# The sdist is what PyPI publishes as source. By default hatchling takes every file git
+# tracks, which would ship agent config (.agents, .claude, .entire), specs and experiments.
+# Tests stay out too: they need baseline/ and a full TeX install, so they would not run from it.
+[tool.hatch.build.targets.sdist]
+include = ["/handzoo", "/README.md", "/LICENSE", "/TRADEMARK.md"]
 
 [tool.ruff]
 line-length = 100
