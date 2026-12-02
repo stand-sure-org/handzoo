@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   build:
-    uses: stand-sure-org/Oui-DELIVER/.github/workflows/build-python-dist-uv.yml@feat/pypi-release
+    uses: stand-sure-org/Oui-DELIVER/.github/workflows/build-python-dist-uv.yml@main
     permissions:
       contents: read
     with:
