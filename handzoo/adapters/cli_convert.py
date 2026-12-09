@@ -16,7 +16,8 @@ from ..core import pipeline, store
 from ..core.assemble import assemble
 from ..core.corrections import protected_pages
 from ..core.pipeline import PageOutcome
-from ..core.recognize.ollama_vlm import DEFAULT_MODEL, OllamaRecognizer, swap_pressure
+from ..core.recognize.litellm_route import ollama_recognizer
+from ..core.recognize.ollama_vlm import DEFAULT_MODEL, swap_pressure
 
 SWAP_WARNING = 0.85
 
@@ -144,8 +145,10 @@ def main(argv: list[str] | None = None, *, stream=None) -> int:
                   "Anthropic.\n           Local-first is the default for a reason; this run is "
                   "not local.", file=stream)
         else:
-            recognizer = OllamaRecognizer(model=args.model or DEFAULT_MODEL,
-                                          lexicon_tokens=lexicon.tokens)
+            recognizer, route = ollama_recognizer(model=args.model or DEFAULT_MODEL,
+                                                  lexicon_tokens=lexicon.tokens)
+            if route:
+                print(route, file=stream)
             if lexicon:
                 # Announced, because it changes the prompt and therefore the output. A silent
                 # prompt change makes two runs incomparable with nothing to say why.

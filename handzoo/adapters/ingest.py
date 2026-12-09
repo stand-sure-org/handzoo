@@ -153,13 +153,16 @@ class Ingest:
         if self._recognizer is not None:
             return self._recognizer
         from ..core.lexicon import discover
-        from ..core.recognize.ollama_vlm import DEFAULT_MODEL, OllamaRecognizer
+        from ..core.recognize.litellm_route import ollama_recognizer
+        from ..core.recognize.ollama_vlm import DEFAULT_MODEL
         lexicon = discover(self.out_dir)
         # Announced for the same reason the CLI announces it: it changes the prompt, and two
         # runs with different prompts are not comparable unless something says so.
         self.note = (f"lexicon: {len(lexicon.tokens)} author shorthand(s) named to the "
                      "recognizer -- tokens only, never their meanings" if lexicon else "")
-        return OllamaRecognizer(model=DEFAULT_MODEL, lexicon_tokens=lexicon.tokens)
+        recognizer, route = ollama_recognizer(model=DEFAULT_MODEL, lexicon_tokens=lexicon.tokens)
+        self.note = "; ".join(n for n in (self.note, route) if n)
+        return recognizer
 
     def _run(self, pdf: Path, exclude: set[int], resume: bool, append: dict | None) -> None:
         try:
