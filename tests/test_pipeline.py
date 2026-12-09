@@ -261,8 +261,8 @@ def test_a_resumed_run_assembles_every_page_not_only_the_ones_it_ran(
     yielded -- so every page finished by an earlier invocation was absent from `chapter.tex`,
     with no placeholder. That is the omission `assemble()` exists to prevent.
     """
-    monkeypatch.setattr(cli_convert, "OllamaRecognizer",
-                        lambda **_: _StubRecognizer())
+    monkeypatch.setattr(cli_convert, "ollama_recognizer",
+                        lambda **_: (_StubRecognizer(), ""))
     out = tmp_path / "run"
     assert cli_convert.main([str(pdf), "-o", str(out), "--pages", "1-2"],
                             stream=io.StringIO()) == 0
@@ -397,7 +397,7 @@ def test_the_cli_says_which_pages_it_kept_and_how_to_replace_one(
         pdf: Path, tmp_path: Path, monkeypatch) -> None:
     """Kept silently would be the mirror image of overwritten silently: the author re-runs to
     pick up a new page and cannot tell why an old one did not change."""
-    monkeypatch.setattr(cli_convert, "OllamaRecognizer", lambda **_: _StubRecognizer())
+    monkeypatch.setattr(cli_convert, "ollama_recognizer", lambda **_: (_StubRecognizer(), ""))
     out = tmp_path / "run"
     cli_convert.main([str(pdf), "-o", str(out)], stream=io.StringIO())
     _corrected(out, 2, "edited", "mine\n")
@@ -415,7 +415,7 @@ def test_the_cli_warns_when_a_kept_pages_source_moved(
         pdf: Path, other_pdf: Path, tmp_path: Path, monkeypatch) -> None:
     """Through the CLI, not the callback: the callback firing proves the run noticed, and the
     author reads the terminal. A warning computed and never printed is the same as none."""
-    monkeypatch.setattr(cli_convert, "OllamaRecognizer", lambda **_: _StubRecognizer())
+    monkeypatch.setattr(cli_convert, "ollama_recognizer", lambda **_: (_StubRecognizer(), ""))
     out = tmp_path / "run"
     cli_convert.main([str(pdf), "-o", str(out)], stream=io.StringIO())
     _corrected(out, 2, "edited", "mine\n")
@@ -438,7 +438,7 @@ def test_the_cli_does_not_claim_an_unchecked_page_is_unchanged(
         pdf: Path, tmp_path: Path, monkeypatch) -> None:
     """Constraint #6 at the surface. Every project on the author's disk predates `page_hash`,
     so this is what they will actually see on the first run after upgrading."""
-    monkeypatch.setattr(cli_convert, "OllamaRecognizer", lambda **_: _StubRecognizer())
+    monkeypatch.setattr(cli_convert, "ollama_recognizer", lambda **_: (_StubRecognizer(), ""))
     out = tmp_path / "run"
     cli_convert.main([str(pdf), "-o", str(out)], stream=io.StringIO())
     _corrected(out, 2, "edited", "mine\n")
@@ -469,7 +469,7 @@ def test_the_cli_says_when_a_pages_text_is_not_on_disk(
     Reached the way it actually happens: a corrected page is kept by every later run, so a
     run assembles a manifest row whose file something has since removed.
     """
-    monkeypatch.setattr(cli_convert, "OllamaRecognizer", lambda **_: _StubRecognizer())
+    monkeypatch.setattr(cli_convert, "ollama_recognizer", lambda **_: (_StubRecognizer(), ""))
     out = tmp_path / "run"
     cli_convert.main([str(pdf), "-o", str(out)], stream=io.StringIO())
     _corrected(out, 2, "edited", "mine\n")
@@ -839,7 +839,7 @@ def test_a_run_inside_the_authors_preamble_assembles_the_chapter_with_it(
     The feature's own tests passed `target=` explicitly -- an argument no caller supplies --
     which is the third time this codebase has had a green suite over a path nothing reaches.
     """
-    monkeypatch.setattr(cli_convert, "OllamaRecognizer", lambda **_: _StubRecognizer())
+    monkeypatch.setattr(cli_convert, "ollama_recognizer", lambda **_: (_StubRecognizer(), ""))
     mine = tmp_path / "mine.tex"
     mine.write_text("\\documentclass{report}\n"
                     "\\usepackage{graphicx}\n"
