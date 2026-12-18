@@ -1,45 +1,26 @@
-name: Claude Code Review
+name: PR Code Review
 
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
-    # Optional: Only run on specific file changes
-    # paths:
-    #   - "src/**/*.ts"
-    #   - "src/**/*.tsx"
-    #   - "src/**/*.js"
-    #   - "src/**/*.jsx"
+
+# The reusable workflow can only use what the caller grants: id-token for
+# keyless (WIF) login, pull-requests: write to post the review.
+# No concurrency block here: the shared workflow owns it.
+permissions:
+  contents: read
+  pull-requests: write
+  actions: read
+  id-token: write
 
 jobs:
-  claude-review:
-    # Optional: Filter by PR author
-    # if: |
-    #   github.event.pull_request.user.login == 'external-contributor' ||
-    #   github.event.pull_request.user.login == 'new-developer' ||
-    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
-
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-      issues: read
-      id-token: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Run Claude Code Review
-        id: claude-review
-        uses: anthropics/claude-code-action@v1
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
-          plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
-          allowed_bots: 'stand-sure-ai[bot],stand-sure-ai,stand-sure-auto-pr,stand-sure-auto-pr[bot]'
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
-
+  review:
+    uses: stand-sure-org/Oui-DELIVER/.github/workflows/claude-code-review.yml@main
+    with:
+      allow_approve: true
+      use_wif: true
+      additional_context: |
+        HandZoo converts handwritten math notes (reMarkable PDFs) into compilable LaTeX, and refuses broken output rather than emitting it. Python, uv, pylatexenc; local Ollama recognizer.
+        Gates prove output builds, not that it is true: never accept an unqualified PASS or a check that did not run reading as clean (constraint #6, DESIGN 5.7). A new gate must decide and test what it returns when it cannot run.
+        Never fabricate tikz; never silently drop, reword, renotate or add a mark. Local-first: fixtures/ stays gitignored, no page images in the repo, no API keys in the tree; --provider gemini must stay opt-in.
+        CI never calls a model. Tests are TDD and must exercise the path a real caller takes, not an internal API the CLI never uses.
